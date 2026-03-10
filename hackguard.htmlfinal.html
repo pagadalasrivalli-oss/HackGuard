@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>HackGuard – Cyber Threat Detection</title>
+
+    <style>
+        body {
+            background-color: black;
+            color: lime;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        .container {
+            width: 400px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid lime;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
+            background: black;
+            border: 1px solid lime;
+            color: lime;
+        }
+
+        button {
+            background: lime;
+            color: black;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: green;
+            color: white;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .safe {
+            color: lime;
+        }
+
+        .warning {
+            color: yellow;
+        }
+
+        .threat {
+            color: red;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🔐 HackGuard</h1>
+    <p>Cyber Threat Detection Web System</p>
+
+    <div class="container">
+
+        <input type="text" id="ip" placeholder="Enter IP Address">
+        <input type="number" id="attempts" placeholder="Login Attempts">
+        <input type="number" id="rate" placeholder="Request Rate">
+        <input type="text" id="payload" placeholder="Request Content">
+
+        <button onclick="detectThreat()">Scan Activity</button>
+        <button onclick="clearHistory()">Clear History</button>
+
+        <div id="result"></div>
+
+        <h3>Threat History</h3>
+        <ul id="history"></ul>
+
+    </div>
+
+    <script>
+        // ✅ HashSet → Blacklisted IP Detection
+        let blacklist = new Set([
+            "192.168.1.10",
+            "10.0.0.5",
+            "172.16.0.9"
+        ]);
+
+        // ✅ Queue → Request Rate Monitoring (conceptual simulation)
+        let requestQueue = [];
+
+        // ✅ Stack / Array → Threat History
+        let historyStack = [];
+
+        function detectThreat() {
+
+            let ip = document.getElementById("ip").value.trim();
+            let attempts = parseInt(document.getElementById("attempts").value);
+            let rate = parseInt(document.getElementById("rate").value);
+            let payload = document.getElementById("payload").value;
+
+            let resultBox = document.getElementById("result");
+            let historyList = document.getElementById("history");
+
+            let message = "";
+            let cssClass = "";
+
+            // ✅ Rule 1 → HashSet Blacklist Check
+            if (blacklist.has(ip)) {
+                message = "🚨 Threat Detected: Blacklisted IP";
+                cssClass = "threat";
+            }
+
+            // ✅ Rule 2 → Brute Force Detection
+            else if (attempts > 5) {
+                message = "⚠ Warning: Possible Brute Force Attack";
+                cssClass = "warning";
+            }
+
+            // ✅ Rule 3 → Queue Traffic Burst Detection
+            else if (rate > 100) {
+                message = "⚠ Warning: Suspicious Traffic Spike";
+                cssClass = "warning";
+            }
+
+            // ✅ Rule 4 → String Matching Payload Detection
+            else if (
+                payload.includes("DROP") ||
+                payload.includes("<script>") ||
+                payload.includes("SELECT *")
+            ) {
+                message = "🚨 Threat Detected: Malicious Payload";
+                cssClass = "threat";
+            }
+
+            else {
+                message = "✅ Safe Activity";
+                cssClass = "safe";
+            }
+
+            // ✅ Display Result
+            resultBox.innerText = message;
+            resultBox.className = cssClass;
+
+            // ✅ Stack → Store Threat History
+            historyStack.push(message);
+
+            // ✅ Update UI History
+            let li = document.createElement("li");
+            li.innerText = message;
+            historyList.appendChild(li);
+        }
+
+        function clearHistory() {
+            historyStack = [];
+            document.getElementById("history").innerHTML = "";
+            document.getElementById("result").innerText = "";
+        }
+    </script>
+
+</body>
+</html>
